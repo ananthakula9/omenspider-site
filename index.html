@@ -4,20 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OmenSpider - Block Game Creator</title>
-<meta name="description" content="OmenSpider is a block game creator who makes videos to entertain people. Watch the Traitor SMP series, catch every new upload and follow the channel.">
+<meta name="description" content="OmenSpider is a block game creator who makes videos to entertain people in his own custom texture pack. Watch the Traitor SMP series, catch every new upload and follow the channel.">
 <meta name="theme-color" content="#04060f">
 <meta property="og:title" content="OmenSpider - Block Game Creator">
 <meta property="og:description" content="I make videos to entertain people. Mastered at a block game.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2304060f'/%3E%3Crect x='11' y='10' width='10' height='9' fill='%2335e6ff'/%3E%3Crect x='13' y='13' width='2' height='2' fill='%2304060f'/%3E%3Crect x='17' y='13' width='2' height='2' fill='%2304060f'/%3E%3Cg fill='%237ccfff'%3E%3Crect x='8' y='7' width='4' height='2'/%3E%3Crect x='20' y='7' width='4' height='2'/%3E%3Crect x='5' y='12' width='4' height='2'/%3E%3Crect x='23' y='12' width='4' height='2'/%3E%3Crect x='5' y='17' width='4' height='2'/%3E%3Crect x='23' y='17' width='4' height='2'/%3E%3Crect x='8' y='22' width='4' height='2'/%3E%3Crect x='20' y='22' width='4' height='2'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" type="image/webp" href="spider.webp">
+<link rel="apple-touch-icon" href="spider.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
 <link rel="preconnect" href="https://yt3.googleusercontent.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Manrope:wght@400;500;600;700;800&amp;family=Pixelify+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add("js");</script>
-<link rel="stylesheet" href="styles.css?v=1">
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -26,17 +27,7 @@
   <div class="wrap top-in">
     <a class="logo" href="#top" aria-label="OmenSpider - home">
       <span class="logo-mark" aria-hidden="true">
-        <svg viewBox="0 0 32 32" focusable="false">
-          <rect x="11" y="10" width="10" height="9" fill="#35e6ff"/>
-          <rect x="13" y="13" width="2" height="2" fill="#04060f"/>
-          <rect x="17" y="13" width="2" height="2" fill="#04060f"/>
-          <g fill="#7ccfff">
-            <rect x="8" y="7" width="4" height="2"/><rect x="20" y="7" width="4" height="2"/>
-            <rect x="5" y="12" width="4" height="2"/><rect x="23" y="12" width="4" height="2"/>
-            <rect x="5" y="17" width="4" height="2"/><rect x="23" y="17" width="4" height="2"/>
-            <rect x="8" y="22" width="4" height="2"/><rect x="20" y="22" width="4" height="2"/>
-          </g>
-        </svg>
+        <img class="logo-img" src="spider.webp" alt="" width="280" height="280">
       </span>
       <span class="logo-word">OMEN<i>SPIDER</i></span>
     </a>
@@ -88,16 +79,16 @@
         <p class="hero-text">I make videos to entertain people. <strong>Mastered at a block game.</strong></p>
 
         <div class="hero-btns">
-          <button class="btn btn--cyan btn--l" id="hero-play" type="button">
+          <a class="btn btn--cyan btn--l" id="hero-play" href="https://www.youtube.com/watch?v=hjU6nWAHE60" target="_blank" rel="noopener">
             <svg class="ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 2v12l10-6z"/></svg>
             Watch the newest video
-          </button>
+          </a>
           <a class="btn btn--line btn--l" href="https://www.youtube.com/@OmenSpider" target="_blank" rel="noopener">Visit the channel <span aria-hidden="true">&#8599;</span></a>
         </div>
 
         <dl class="hero-stats">
           <div><dt>Subscribers</dt><dd>1.08K</dd></div>
-          <div><dt>Videos</dt><dd>4</dd></div>
+          <div><dt>Videos</dt><dd id="stat-videos">5</dd></div>
           <div><dt>Series</dt><dd>Traitor SMP</dd></div>
         </dl>
       </div>
@@ -105,7 +96,7 @@
       <div class="hero-card">
         <div class="card-glow" aria-hidden="true"></div>
         <div class="hero-player" id="hero-player">
-          <button class="hero-poster" id="hero-poster" type="button" aria-label="Play the newest OmenSpider video">
+          <a class="hero-poster" id="hero-poster" href="https://www.youtube.com/watch?v=hjU6nWAHE60" target="_blank" rel="noopener" aria-label="Watch the newest OmenSpider video on YouTube">
             <img id="hero-thumb" src="https://i.ytimg.com/vi/hjU6nWAHE60/maxresdefault.jpg" alt="Thumbnail of the newest OmenSpider video" width="1280" height="720" fetchpriority="high" decoding="async">
             <span class="shade" aria-hidden="true"></span>
             <span class="tag" id="hero-tag">Newest upload</span>
@@ -113,10 +104,10 @@
               <svg viewBox="0 0 16 16" focusable="false"><path d="M4 2v12l10-6z"/></svg>
             </span>
             <span class="hero-cap">
-              <span class="hero-cap-k" id="hero-date">Fresh from the channel</span>
+              <span class="hero-cap-k" id="hero-date">Watch on YouTube &#8599;</span>
               <span class="hero-cap-t" id="hero-video-title">Newest OmenSpider video</span>
             </span>
-          </button>
+          </a>
         </div>
         <div class="hero-badge">
           <img src="https://yt3.googleusercontent.com/82jbzNYa5HZaMRZbElFUORIRh4M3LZoiKtL1vYzNsypoBXgMHqNSnUrVfhbWaZWpjizEovP2GA=s240-c-k-c0x00ffffff-no-rj" alt="" width="56" height="56" loading="lazy" decoding="async">
@@ -132,7 +123,11 @@
       <div class="head reveal">
         <p class="label"><span>01</span> Uploads</p>
         <h2 id="videos-title">Latest from <em>the channel</em></h2>
-        <p class="lead">This list checks YouTube by itself. Every new video shows up here without anyone touching the site.</p>
+        <p class="lead">This list checks YouTube by itself. Every new video shows up here without anyone touching the site. Switch between the newest uploads and the most viewed ones.</p>
+        <div class="sort" id="video-sort" role="group" aria-label="Sort uploads">
+          <button class="sort-btn is-on" type="button" data-sort="new" aria-pressed="true">Newest</button>
+          <button class="sort-btn" type="button" data-sort="views" aria-pressed="false">Most viewed</button>
+        </div>
       </div>
 
       <div class="grid reveal" id="video-grid" aria-live="polite">
@@ -152,27 +147,14 @@
         <p class="label"><span>02</span> The creator</p>
         <h2 id="about-title">A block game.<br><em>An omen.</em><br>A spider.</h2>
         <div class="sigil" aria-hidden="true">
-          <svg viewBox="0 0 200 200" focusable="false">
-            <circle cx="100" cy="100" r="92" fill="none" stroke="#35e6ff" stroke-width="2" opacity=".4"/>
-            <circle cx="100" cy="100" r="64" fill="none" stroke="#35e6ff" stroke-width="1" stroke-dasharray="4 6" opacity=".5"/>
-            <g fill="#0b1736" stroke="#35e6ff" stroke-width="2">
-              <rect x="80" y="76" width="40" height="34"/><rect x="72" y="112" width="56" height="22"/>
-            </g>
-            <rect x="88" y="86" width="8" height="8" fill="#35e6ff"/>
-            <rect x="104" y="86" width="8" height="8" fill="#35e6ff"/>
-            <g stroke="#7ccfff" stroke-width="5" stroke-linecap="square">
-              <path d="M78 80 L48 56 L40 30"/><path d="M122 80 L152 56 L160 30"/>
-              <path d="M72 100 L38 100 L18 86"/><path d="M128 100 L162 100 L182 86"/>
-              <path d="M74 122 L44 142 L34 170"/><path d="M126 122 L156 142 L166 170"/>
-            </g>
-          </svg>
+          <img src="spider.webp" alt="" width="280" height="280" loading="lazy" decoding="async">
         </div>
       </div>
 
       <div class="about-main reveal">
         <p class="about-lead">I am <strong>OmenSpider</strong>. I make videos to entertain people, mostly inside a block game.</p>
         <p>I started the channel in March 2024. Since then the uploads have grown into series like <strong>Traitor SMP</strong>, where each episode picks up where the last one stopped and the story keeps moving.</p>
-        <p>No big team and no fancy studio. Just me, a world made of blocks, and an edit that tries to keep you watching until the end.</p>
+        <p>Every frame is filmed in my own <strong>custom texture pack</strong>, so the blocks, weapons and skies look like nobody else's world. No big team and no fancy studio. Just me, a block game, and an edit that tries to keep you watching until the end.</p>
 
         <ul class="facts">
           <li>
@@ -182,6 +164,10 @@
           <li>
             <span class="fact-k">Business email</span>
             <a class="fact-v" href="mailto:mittalmanvik14@gmail.com">mittalmanvik14@gmail.com</a>
+          </li>
+          <li>
+            <span class="fact-k">Texture pack</span>
+            <span class="fact-v fact-v--plain">Custom pack</span>
           </li>
           <li>
             <span class="fact-k">On YouTube since</span>
@@ -216,17 +202,7 @@
   <div class="wrap foot-in">
     <a class="logo logo--f" href="#top" aria-label="OmenSpider - back to top">
       <span class="logo-mark" aria-hidden="true">
-        <svg viewBox="0 0 32 32" focusable="false">
-          <rect x="11" y="10" width="10" height="9" fill="#35e6ff"/>
-          <rect x="13" y="13" width="2" height="2" fill="#04060f"/>
-          <rect x="17" y="13" width="2" height="2" fill="#04060f"/>
-          <g fill="#7ccfff">
-            <rect x="8" y="7" width="4" height="2"/><rect x="20" y="7" width="4" height="2"/>
-            <rect x="5" y="12" width="4" height="2"/><rect x="23" y="12" width="4" height="2"/>
-            <rect x="5" y="17" width="4" height="2"/><rect x="23" y="17" width="4" height="2"/>
-            <rect x="8" y="22" width="4" height="2"/><rect x="20" y="22" width="4" height="2"/>
-          </g>
-        </svg>
+        <img class="logo-img" src="spider.webp" alt="" width="280" height="280">
       </span>
       <span class="logo-word">OMEN<i>SPIDER</i></span>
     </a>
@@ -241,6 +217,6 @@
   </div>
 </footer>
 
-<script src="script.js?v=1" defer></script>
+<script src="script.js?v=2" defer></script>
 </body>
 </html>
