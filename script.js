@@ -106,63 +106,33 @@
     });
   }
 
-  /* ---------- hero video: click to load the player ---------- */
-  var heroPlayer = doc.getElementById("hero-player");
+  /* ---------- hero: newest upload links straight to YouTube ---------- */
   var heroPoster = doc.getElementById("hero-poster");
+  var heroPlay = doc.getElementById("hero-play");
   var heroThumb = doc.getElementById("hero-thumb");
-  var heroTag = doc.getElementById("hero-tag");
   var heroDate = doc.getElementById("hero-date");
   var heroTitle = doc.getElementById("hero-video-title");
-  var heroPlay = doc.getElementById("hero-play");
+  var statVideos = doc.getElementById("stat-videos");
   var heroVideo = {
     id: "hjU6nWAHE60",
     title: "DAY 3 TRAITOR SMP !!! GRINDING HAVING FUN !! NEW TEAM",
-    published: "2026-12-11T02:53:48+00:00"
+    published: "2026-12-11T02:53:48+00:00",
+    link: "https://www.youtube.com/watch?v=hjU6nWAHE60"
   };
-  var heroLoaded = false;
 
-  function thumbUrl(id) {
-    return "https://i.ytimg.com/vi/" + encodeURIComponent(id) + "/maxresdefault.jpg";
+  function watchUrl(id) {
+    return "https://www.youtube.com/watch?v=" + encodeURIComponent(id);
   }
 
-  heroThumb.addEventListener("error", function () {
-    if (heroThumb.src.indexOf("maxresdefault") !== -1 && heroVideo.id) {
-      heroThumb.src =
-        "https://i.ytimg.com/vi/" + encodeURIComponent(heroVideo.id) + "/hqdefault.jpg";
-    }
-  });
-
-  function playHeroVideo() {
-    if (!heroPlayer || heroLoaded || !heroVideo.id) return;
-    heroLoaded = true;
-
-    var frame = doc.createElement("iframe");
-    frame.src =
-      "https://www.youtube-nocookie.com/embed/" +
-      encodeURIComponent(heroVideo.id) +
-      "?autoplay=1&rel=0&modestbranding=1&playsinline=1";
-    frame.title = heroVideo.title || "OmenSpider video";
-    frame.setAttribute(
-      "allow",
-      "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-    );
-    frame.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
-    frame.setAttribute("allowfullscreen", "");
-    heroPlayer.appendChild(frame);
-    heroPlayer.classList.add("is-playing");
+  function thumbUrl(id, quality) {
+    return "https://i.ytimg.com/vi/" + encodeURIComponent(id) + "/" + quality + ".jpg";
   }
 
-  if (heroPoster) heroPoster.addEventListener("click", playHeroVideo);
-
-  if (heroPlay) {
-    heroPlay.addEventListener("click", function () {
-      if (heroPlayer) {
-        heroPlayer.scrollIntoView({
-          behavior: reduceMotion ? "auto" : "smooth",
-          block: "center"
-        });
+  if (heroThumb) {
+    heroThumb.addEventListener("error", function () {
+      if (heroThumb.src.indexOf("maxresdefault") !== -1 && heroVideo.id) {
+        heroThumb.src = thumbUrl(heroVideo.id, "hqdefault");
       }
-      window.setTimeout(playHeroVideo, reduceMotion ? 0 : 520);
     });
   }
 
@@ -170,9 +140,13 @@
   var FEED_URL =
     "https://www.youtube.com/feeds/videos.xml?channel_id=UCN_M5z5bLSdzTYVHjgUnpuQ";
   var grid = doc.getElementById("video-grid");
-  var CACHE_KEY = "omenspider-videos-v1";
+  var sortBar = doc.getElementById("video-sort");
+  var CACHE_KEY = "omenspider-videos-v2";
   var CACHE_TTL = 10 * 60 * 1000;
   var LIMIT = 8;
+
+  var allVideos = [];
+  var sortMode = "new";
 
   function parseDate(value) {
     if (!value) return null;
@@ -183,7 +157,12 @@
   }
 
   function prettyDate(date) {
-    return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    return date.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      timeZone: "UTC"
+    });
   }
 
   function prettyViews(count) {
@@ -207,7 +186,7 @@
       return {
         id: id,
         title: titleEl ? titleEl.textContent.trim() : "Untitled video",
-        link: linkEl ? linkEl.getAttribute("href") : "https://www.youtube.com/watch?v=" + id,
+        link: linkEl ? linkEl.getAttribute("href") : watchUrl(id),
         published: pubEl ? pubEl.textContent.trim() : "",
         views: statsEl ? parseInt(statsEl.getAttribute("views"), 10) : null
       };
@@ -244,6 +223,50 @@
     });
   }
 
+  /* Proxies that return the raw feed (with view counts), then a JSON fallback. */
+  function fetchVideos() {
+    var xmlProxies = [
+      "https://proxy.cors.dev/" + FEED_URL,
+      "https://api.allorigins.win/raw?url=" + encodeURIComponent(FEED_URL)
+    ];
+    var jsonUrl =
+      "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(FEED_URL);
+
+    function tryProxy(index) {
+      if (index >= xmlProxies.length) return Promise.reject(new Error("No proxy left"));
+      return fetchText(xmlProxies[index], 9000)
+        .then(parseFeedXml)
+        .then(function (videos) {
+          if (!videos.length) throw new Error("Empty feed");
+          return videos;
+        })
+        .catch(function () {
+          return tryProxy(index + 1);
+        });
+    }
+
+    return tryProxy(0).catch(function () {
+      return fetchText(jsonUrl, 9000).then(function (text) {
+        var data = JSON.parse(text);
+        if (!data || data.status !== "ok" || !Array.isArray(data.items)) {
+          throw new Error("Feed unavailable");
+        }
+        return data.items.map(function (item) {
+          var id = String(item.guid || "").replace("yt:video:", "");
+          return {
+            id: id,
+            title: item.title || "Untitled video",
+            link: item.link || watchUrl(id),
+            published: item.pubDate || "",
+            views: null
+          };
+        }).filter(function (v) {
+          return !!v.id;
+        });
+      });
+    });
+  }
+
   function readCache() {
     try {
       var raw = window.sessionStorage.getItem(CACHE_KEY);
@@ -267,30 +290,63 @@
 
   function updateHero(video) {
     if (!video || !video.id) return;
-    heroVideo = video;
-    heroLoaded = false;
-    if (heroPlayer) {
-      var frame = heroPlayer.querySelector("iframe");
-      if (frame) frame.remove();
-      heroPlayer.classList.remove("is-playing");
-    }
+    var link = video.link || watchUrl(video.id);
+    heroVideo = {
+      id: video.id,
+      title: video.title,
+      published: video.published,
+      link: link
+    };
+    if (heroPoster) heroPoster.href = link;
+    if (heroPlay) heroPlay.href = link;
     var date = parseDate(video.published);
-    heroThumb.src = thumbUrl(video.id);
+    if (heroThumb) heroThumb.src = thumbUrl(video.id, "maxresdefault");
     if (heroTitle) heroTitle.textContent = video.title;
-    if (heroDate) heroDate.textContent = (date ? prettyDate(date) + " / " : "") + "Newest upload";
-    if (heroTag) heroTag.textContent = "Newest upload";
-    if (heroPoster) heroPoster.setAttribute("aria-label", "Play: " + video.title);
+    if (heroDate) {
+      heroDate.textContent =
+        (date ? prettyDate(date) + " / " : "") + "Watch on YouTube \u2197";
+    }
+    if (heroPoster) {
+      heroPoster.setAttribute("aria-label", "Watch on YouTube: " + video.title);
+    }
   }
 
-  function renderVideos(videos) {
+  function sortedVideos() {
+    var list = allVideos.slice();
+    if (sortMode !== "views") return list;
+    return list.sort(function (a, b) {
+      var av = typeof a.views === "number" && !isNaN(a.views) ? a.views : -1;
+      var bv = typeof b.views === "number" && !isNaN(b.views) ? b.views : -1;
+      if (bv !== av) return bv - av;
+      var ad = parseDate(a.published);
+      var bd = parseDate(b.published);
+      return (bd ? bd.getTime() : 0) - (ad ? ad.getTime() : 0);
+    });
+  }
+
+  function topViewedId() {
+    var best = null;
+    var bestViews = -1;
+    allVideos.forEach(function (v) {
+      if (typeof v.views === "number" && !isNaN(v.views) && v.views > bestViews) {
+        bestViews = v.views;
+        best = v.id;
+      }
+    });
+    return bestViews > 0 ? best : null;
+  }
+
+  function renderVideos() {
     if (!grid) return;
     var now = Date.now();
+    var videos = sortedVideos().slice(0, LIMIT);
+    var topId = topViewedId();
     var fragment = doc.createDocumentFragment();
 
-    videos.slice(0, LIMIT).forEach(function (video, index) {
+    videos.forEach(function (video, index) {
       var card = doc.createElement("a");
       card.className = "vcard";
-      card.href = video.link;
+      card.href = video.link || watchUrl(video.id);
       card.target = "_blank";
       card.rel = "noopener";
 
@@ -298,7 +354,7 @@
       thumb.className = "vthumb";
 
       var img = doc.createElement("img");
-      img.src = thumbUrl(video.id);
+      img.src = thumbUrl(video.id, "maxresdefault");
       img.alt = "";
       img.width = 1280;
       img.height = 720;
@@ -306,7 +362,7 @@
       img.decoding = "async";
       img.addEventListener("error", function () {
         if (img.src.indexOf("maxresdefault") !== -1) {
-          img.src = "https://i.ytimg.com/vi/" + encodeURIComponent(video.id) + "/hqdefault.jpg";
+          img.src = thumbUrl(video.id, "hqdefault");
         }
       });
       thumb.appendChild(img);
@@ -323,6 +379,13 @@
         fresh.className = "vnew";
         fresh.textContent = "New";
         thumb.appendChild(fresh);
+      }
+
+      if (topId && video.id === topId) {
+        var topTag = doc.createElement("span");
+        topTag.className = "vtop";
+        topTag.textContent = "Most viewed";
+        thumb.appendChild(topTag);
       }
 
       var play = doc.createElement("span");
@@ -379,47 +442,43 @@
     grid.appendChild(note);
   }
 
-  function loadVideos() {
-    var cached = readCache();
-    if (cached) {
-      updateHero(cached[0]);
-      renderVideos(cached);
-      return;
-    }
-
-    var xmlUrl = "https://proxy.cors.dev/" + FEED_URL;
-    var jsonUrl = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(FEED_URL);
-
-    fetchText(xmlUrl, 9000)
-      .then(parseFeedXml)
-      .catch(function () {
-        return fetchText(jsonUrl, 9000).then(function (text) {
-          var data = JSON.parse(text);
-          if (!data || data.status !== "ok" || !Array.isArray(data.items)) {
-            throw new Error("Feed unavailable");
-          }
-          return data.items.map(function (item) {
-            var id = String(item.guid || "").replace("yt:video:", "");
-            return {
-              id: id,
-              title: item.title || "Untitled video",
-              link: item.link || "https://www.youtube.com/watch?v=" + id,
-              published: item.pubDate || "",
-              views: null
-            };
-          });
-        });
-      })
-      .then(function (videos) {
-        if (!videos.length) throw new Error("No videos");
-        writeCache(videos);
-        updateHero(videos[0]);
-        renderVideos(videos);
-      })
-      .catch(function () {
-        showError();
-      });
+  function applyVideos(videos) {
+    allVideos = videos;
+    updateHero(videos[0]);
+    if (statVideos) statVideos.textContent = String(videos.length);
+    renderVideos();
   }
 
-  if (grid) loadVideos();
+  if (sortBar) {
+    sortBar.addEventListener("click", function (e) {
+      var btn = e.target.closest(".sort-btn");
+      if (!btn) return;
+      var mode = btn.getAttribute("data-sort") === "views" ? "views" : "new";
+      if (mode === sortMode) return;
+      sortMode = mode;
+      Array.prototype.slice.call(sortBar.querySelectorAll(".sort-btn")).forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle("is-on", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      renderVideos();
+    });
+  }
+
+  if (grid) {
+    var cached = readCache();
+    if (cached) {
+      applyVideos(cached);
+    } else {
+      fetchVideos()
+        .then(function (videos) {
+          if (!videos.length) throw new Error("No videos");
+          writeCache(videos);
+          applyVideos(videos);
+        })
+        .catch(function () {
+          showError();
+        });
+    }
+  }
 })();
